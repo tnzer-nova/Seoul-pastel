@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff0f5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Séoul Pastel">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Séoul Pastel — suivi du cycle</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#2e3350;--muted:#6b7194;--pink:#ff7a90;--rose:#ff9ebb;--peach:#ffb08a;--lav:#b8c6ff;--mint:#a8e6cf}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#f7faff,#fff0f5 55%,#eef7f2);color:var(--ink);min-height:100vh;padding:18px 14px 112px}
+.wrap{max-width:430px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 14px}
+h1{font-size:29px;letter-spacing:-.6px}
+.iconbtn{width:44px;height:44px;border:0;border-radius:50%;background:linear-gradient(135deg,#ffd3e2,#c9d4ff);font-size:21px;cursor:pointer;box-shadow:0 8px 20px rgba(120,130,200,.16)}
+.card{background:rgba(255,255,255,.94);border-radius:28px;padding:18px;box-shadow:0 14px 34px rgba(120,130,200,.13);margin-bottom:14px}
+.hero{background:linear-gradient(120deg,#ffe3ec,#e6ebff 60%,#dcf5ea)}
+.hero small,.tag{color:#ff5f7e;font-weight:900;font-size:12px;letter-spacing:.4px}
+.hero h2{font-size:25px;line-height:1.25;margin:6px 0}
+.hero p,.muted{color:var(--muted);line-height:1.5}
+.ring{width:128px;height:128px;border-radius:50%;margin:16px auto;background:conic-gradient(var(--pink) 0 42%,var(--lav) 42% 72%,var(--mint) 72% 100%);display:grid;place-items:center}
+.ring>div{width:104px;height:104px;border-radius:50%;background:white;display:grid;place-items:center;text-align:center;padding:8px}
+.ring b{font-size:24px}.ring span{font-size:12px;color:var(--muted);font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.stat{background:#f7f8ff;border-radius:20px;padding:14px;text-align:center}
+.stat b{display:block;font-size:23px}.stat span{font-size:12px;color:var(--muted);font-weight:700}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:16px;font-size:17px;font-weight:900;color:white;background:linear-gradient(90deg,var(--pink),var(--peach));box-shadow:0 10px 22px rgba(255,122,144,.3);cursor:pointer;margin-top:12px}
+.btn.secondary{background:white;color:var(--ink);box-shadow:0 8px 20px rgba(120,130,200,.14)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{border:0;border-radius:999px;padding:10px 13px;background:#f1f4ff;color:var(--ink);font-weight:800;cursor:pointer}
+.chip.on{background:linear-gradient(90deg,var(--pink),var(--peach));color:white}
+label{display:block;font-weight:900;margin:16px 0 8px}
+input,select,textarea{width:100%;border:2px solid #eef0ff;border-radius:18px;padding:13px;font:inherit;background:white;color:var(--ink)}
+textarea{min-height:82px;resize:vertical}
+input[type=range]{padding:0;height:16px;appearance:none;border:0;border-radius:999px;background:linear-gradient(90deg,var(--mint),#ffd9a8,var(--pink))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:34px;height:34px;border-radius:50%;background:white;border:5px solid var(--pink);box-shadow:0 5px 14px rgba(255,122,144,.35)}
+.zone{padding:13px 0;border-bottom:1px solid #f3f4ff}
+.zone:last-child{border-bottom:0}
+.zonehead{display:flex;justify-content:space-between;font-weight:900;margin-bottom:9px}
+.month{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.month strong{font-size:20px;text-transform:capitalize}
+.arrow{width:38px;height:38px;border:0;border-radius:50%;background:#f1f4ff;font-size:19px;cursor:pointer}
+.dow,.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.dow span{font-size:12px;font-weight:800;color:#8a90b5;padding:4px 0}
+.day{position:relative;border:0;background:transparent;border-radius:16px;min-height:52px;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer;padding:7px 0 13px}
+.day.other{color:#c3c8de}.day.period{background:linear-gradient(135deg,#ffb3c8,#ffc4a3);color:#7a2340}
+.day.predicted{background:#ffe3ec;color:#a13a5c;outline:2px dashed var(--rose);outline-offset:-2px}
+.day.sensitive{background:#e3e8ff;color:#46509a}.day.today{outline:3px solid var(--pink);outline-offset:-3px}
+.day.selected{box-shadow:0 0 0 3px var(--ink) inset}
+.dot{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:7px;height:7px;border-radius:50%;background:#ff5f7e}
+.moon{position:absolute;top:3px;right:5px;font-size:11px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.legend span{font-size:12px;font-weight:800;padding:6px 9px;border-radius:999px;background:#f7f8ff}
+.advice h3{font-size:21px;line-height:1.3;margin:7px 0}
+.why{margin-top:12px;background:#f7f8ff;border-radius:18px;padding:12px;line-height:1.45}
+.why b{color:#ff5f7e}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.actions button{border:0;border-radius:999px;padding:12px;font-weight:900;cursor:pointer;background:#f1f4ff;color:var(--ink)}
+.actions button:first-child{background:linear-gradient(90deg,var(--pink),var(--peach));color:white}
+.periods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.periods button{border:0;border-radius:999px;padding:11px;background:white;font-weight:900;cursor:pointer;box-shadow:0 6px 16px rgba(120,130,200,.12)}
+.periods button.on{background:linear-gradient(90deg,var(--pink),var(--peach));color:white}
+.bars{display:flex;align-items:end;gap:6px;height:116px;border-bottom:2px solid #eef0ff;padding-top:10px}
+.bar{flex:1;border-radius:999px 999px 6px 6px;background:linear-gradient(180deg,var(--pink),var(--peach));min-height:6px}
+.bar.soft{background:linear-gradient(180deg,var(--lav),var(--mint))}
+.row{margin:13px 0}.rowhead{display:flex;justify-content:space-between;font-weight:900;margin-bottom:6px}
+.track{height:12px;background:#f1f4ff;border-radius:999px;overflow:hidden}.fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--pink),var(--peach))}
+.item{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 0;border-bottom:1px solid #f3f4ff}
+.item:last-child{border-bottom:0}.item small{display:block;color:var(--muted);line-height:1.35;margin-top:3px}
+.switch{flex:0 0 auto;width:58px;height:34px;border:0;border-radius:999px;background:#e3e8ff;position:relative;cursor:pointer}
+.switch::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:white;box-shadow:0 3px 8px rgba(0,0,0,.15);transition:.2s}
+.switch.on{background:linear-gradient(90deg,var(--pink),var(--peach))}.switch.on::after{left:28px}
+.danger{color:#c0395a}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:min(430px,calc(100% - 24px));background:rgba(255,255,255,.97);border-radius:26px;box-shadow:0 14px 34px rgba(120,130,200,.2);display:grid;grid-template-columns:repeat(4,1fr);padding:9px 6px;text-align:center;font-size:12px;font-weight:800;z-index:5}
+nav button{border:0;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+nav button.on{color:#ff5f7e}nav span{display:block;font-size:20px;margin-bottom:2px}
+.view{display:none}.view.on{display:block}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:var(--ink);color:white;border-radius:999px;padding:12px 17px;font-weight:800;box-shadow:0 12px 28px rgba(0,0,0,.22);display:none;z-index:9;max-width:calc(100% - 30px);text-align:center}
+.bigslider{margin:22px 0}.bigslider .zonehead{font-size:21px}
+@media print{body{background:white;padding:0}nav,header,.btn{display:none!important}.view{display:none!important}#view-bilans{display:block!important}.card{box-shadow:none;border:1px solid #ddd}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header><h1 id="pageTitle">Aujourd'hui</h1><button class="iconbtn" id="settingsBtn" aria-label="Réglages">🌸</button></header>
+<div id="app"></div>
+</main>
+<nav id="nav">
+<button data-view="home" class="on"><span>⌂</span>Aujourd'hui</button>
+<button data-view="calendar"><span>▦</span>Calendrier</button>
+<button data-view="advice"><span>♡</span>Conseils</button>
+<button data-view="bilans"><span>▥</span>Bilans</button>
+</nav>
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept="application/json" hidden><input type="file" id="floFile" accept=".json,.txt,application/json,text/plain" hidden>
+<script>
+const KEY='seoulPastelV1';
+const zones=['Bas du ventre','Utérus','Anus','Bas du dos','Jambes','Côtes','Sciatique','Partout','Autre'];
+const triggers=['Stress','Charge mentale','Froid','Sédentarité','Effort','Aliment suspecté','Manque de sommeil','Longue station assise'];
+const extraOptions=['Humeur basse','Pertes vaginales','Test ovulation','Test grossesse','Contraceptif','Spotting'];
+const symptoms=['Ballonnements','Fatigue','Brouillard mental','Nausées','Migraine','Douleur aux rapports','Constipation','Diarrhée'];
+let db=load(); db.experiments=db.experiments||[]; db.feedback=db.feedback||{};
+let view='home', selectedDate=todayKey(), calCursor=new Date(), bilanMonths=3, adviceFilter='all';
+function load(){
+ try{const x=JSON.parse(localStorage.getItem(KEY)); if(x&&x.entries) return x;}catch(e){}
+ return {entries:{},feedback:{},experiments:[],settings:{cycle:28,period:5,medication:'',sensitive:true,food:true,discreet:true,lock:false,codeHash:''}};
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));}
+function pad(n){return String(n).padStart(2,'0')}
+function keyOf(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function todayKey(){return keyOf(new Date())}
+function parseKey(k){const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)}
+function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
+function diffDays(a,b){return Math.round((parseKey(a)-parseKey(b))/86400000)}
+function fmt(k){return parseKey(k).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}
+function entry(k){return db.entries[k]||{}}
+function maxPain(e){const v=Object.values(e.pains||{});return v.length?Math.max(...v):(e.pain||0)}
+function periodStarts(){
+ const days=Object.keys(db.entries).filter(k=>db.entries[k].period).sort();
+ return days.filter(k=>!db.entries[keyOf(addDays(parseKey(k),-1))]?.period);
+}
+function cycleLength(){
+ const s=periodStarts(), gaps=[];
+ for(let i=1;i<s.length;i++){const g=diffDays(s[i],s[i-1]); if(g>=15&&g<=60)gaps.push(g)}
+ if(!gaps.length)return db.settings.cycle||28;
+ gaps.sort((a,b)=>a-b); return gaps[Math.floor(gaps.length/2)];
+}
+function prediction(){
+ const starts=periodStarts(); if(!starts.length)return null;
+ const last=starts[starts.length-1], len=cycleLength();
+ let next=addDays(parseKey(last),len);
+ while(keyOf(next)<todayKey()) next=addDays(next,len);
+ return {last,next:keyOf(next),len,ovulation:keyOf(addDays(next,-14)),sensitiveStart:keyOf(addDays(next,-3)),sensitiveEnd:keyOf(addDays(next,-1))};
+}
+function phaseInfo(){
+ const p=prediction(); if(!p)return {label:'Phase inconnue',detail:'Note le premier jour de tes règles pour commencer les estimations.'};
+ const day=diffDays(todayKey(),p.last)+1;
+ const until=diffDays(p.next,todayKey());
+ let label='Phase folliculaire estimée';
+ if(entry(todayKey()).period||day<=db.settings.period)label='Règles';
+ else if(Math.abs(diffDays(todayKey(),p.ovulation))<=1)label='Ovulation estimée';
+ else if(day>14)label='Phase lutéale estimée';
+ return {label,day,until,p,detail:until===0?'Règles prévues aujourd’hui, estimation.':'Règles prévues dans '+until+' jour'+(until>1?'s':'')+', estimation.'};
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
+function setView(v){
+ view=v;
+ 
+function floDate(v){
+ if(typeof v!=='string')return null;
+ let m=v.match(/(20\d{2})[-/](\d{1,2})[-/](\d{1,2})/); if(m)return m[1]+'-'+pad(m[2])+'-'+pad(m[3]);
+ m=v.match(/(\d{1,2})[-/](\d{1,2})[-/](20\d{2})/); if(m)return m[3]+'-'+pad(m[2])+'-'+pad(m[1]);
+ return null;
+}
+function parseFlo(text){
+ const found={};
+ const add=(date,patch)=>{if(!date)return;found[date]={...(found[date]||{}),...patch,symptoms:[...new Set([...(found[date]?.symptoms||[]),...(patch.symptoms||[])])]}};
+ const symMap=[[/cramp|douleur|pain/i,'__pain'],[/bloat|ballonn/i,'Ballonnements'],[/fatigue|tired/i,'Fatigue'],[/nausea|naus/i,'Nausées'],[/headache|migraine|mal de tête/i,'Migraine'],[/constipation/i,'Constipation'],[/diarrh/i,'Diarrhée'],[/brain fog|brouillard/i,'Brouillard mental']];
+ const inspect=(obj)=>{
+  if(Array.isArray(obj)){obj.forEach(inspect);return}
+  if(!obj||typeof obj!=='object')return;
+  const vals=Object.values(obj); const date=vals.map(floDate).find(Boolean);
+  const blob=JSON.stringify(obj).toLowerCase();
+  if(date&&/(period|menstru|flow|règles|regles|spotting|symptom|cramp|sleep|sommeil|digestion|sex|rapport)/i.test(blob)){
+   const patch={};
+   if(/(period|menstru|règles|regles)/i.test(blob)&&!/(predicted|prediction|prévu)/i.test(blob))patch.period=true;
+   if(/spotting/i.test(blob))patch.flow='Spotting';
+   else if(/heavy|abondant/i.test(blob))patch.flow='Abondant';
+   else if(/medium|moyen/i.test(blob))patch.flow='Moyen';
+   else if(/light|léger|leger/i.test(blob))patch.flow='Léger';
+   patch.symptoms=[];
+   symMap.forEach(([re,name])=>{if(re.test(blob)){if(name==='__pain'){patch.pains={'Bas du ventre':5};patch.pain=5}else patch.symptoms.push(name)}});
+   if(/protected|protégé/i.test(blob))patch.relation='Protégé';
+   else if(/unprotected|non protégé/i.test(blob))patch.relation='Non protégé';
+   add(date,patch);
+  }
+  vals.forEach(inspect);
+ };
+ try{inspect(JSON.parse(text))}catch(e){
+  text.split(/\r?\n/).forEach(line=>{const date=floDate(line);if(!date)return;const patch={symptoms:[]};
+   if(/period|menstru|règles|regles/i.test(line))patch.period=true;
+   if(/spotting/i.test(line))patch.flow='Spotting'; else if(/heavy|abondant/i.test(line))patch.flow='Abondant';
+   else if(/medium|moyen/i.test(line))patch.flow='Moyen'; else if(/light|léger/i.test(line))patch.flow='Léger';
+   symMap.forEach(([re,name])=>{if(re.test(line)){if(name==='__pain'){patch.pains={'Bas du ventre':5};patch.pain=5}else patch.symptoms.push(name)}});
+   if(Object.keys(patch).length>1)add(date,patch);});
+ }
+ return found;
+}
+document.getElementById('floFile').onchange=async e=>{
+ const file=e.target.files[0]; if(!file)return;
+ try{
+  const found=parseFlo(await file.text()); const dates=Object.keys(found).sort();
+  if(!dates.length){toast('Aucune date Flo reconnue dans ce fichier.');return}
+  if(!confirm('Importer '+dates.length+' jours Flo, du '+dates[0]+' au '+dates[dates.length-1]+' ? Tes notes déjà détaillées seront conservées.'))return;
+  dates.forEach(k=>{db.entries[k]={...found[k],...(db.entries[k]||{}),period:!!(found[k].period||db.entries[k]?.period),flow:db.entries[k]?.flow||found[k].flow||'',symptoms:[...new Set([...(found[k].symptoms||[]),...(db.entries[k]?.symptoms||[])])]}});
+  db.settings.onboarded=true;save();toast(dates.length+' jours Flo importés sur ton téléphone.');setView('calendar');
+ }catch(err){toast('Fichier Flo non reconnu. Utilise le JSON ou TXT décompressé.')}
+ e.target.value='';
+};
+document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
+ const titles={home:"Aujourd'hui",note:'Noter ma journée',calendar:'Calendrier',advice:'Conseils',bilans:'Bilans',joursans:'Jour sans',settings:'Réglages'};
+ document.getElementById('pageTitle').textContent=titles[v]||'Séoul Pastel';
+ render(); window.scrollTo(0,0);
+}
+function render(){
+ const app=document.getElementById('app');
+ if(view==='home')app.innerHTML=homeHTML();
+ else if(view==='note')app.innerHTML=noteHTML();
+ else if(view==='calendar')app.innerHTML=calendarHTML();
+ else if(view==='advice')app.innerHTML=adviceHTML();
+ else if(view==='bilans')app.innerHTML=bilansHTML();
+ else if(view==='joursans')app.innerHTML=jourSansHTML();
+ else if(view==='settings')app.innerHTML=settingsHTML();
+ bind();
+}
+function homeHTML(){
+ const e=entry(todayKey()), ph=phaseInfo(), pain=maxPain(e);
+ const advice=makeAdvice()[0];
+ const firstRun=!Object.keys(db.entries).length&&!db.settings.onboarded;
+ const guide=firstRun?`<section class="card"><span class="tag">BIENVENUE · 5 MINUTES</span><h2>On commence simplement.</h2><p class="muted">1. Dans Réglages, note la durée habituelle de ton cycle, de tes règles et le nom de ton médicament.<br>2. Dans Noter ma journée, choisis la date du premier jour de tes dernières règles et coche Oui, règles.<br>3. Reviens noter aujourd’hui : douleur par zone, sommeil, fatigue, digestion.<br>4. Essaie « Dis-moi ce qui se passe » avec une phrase simple.<br>5. Regarde ton conseil du jour et dis Utile ou Pas pour moi.<br><br>Tes données restent sur ton téléphone. Les dates prévues sont des estimations qui s’améliorent avec tes notes.</p><button class="btn secondary" data-go="settings">Commencer par les réglages</button><button class="btn secondary" id="hideGuide">J’ai compris</button></section>`:'';
+ return guide+`<section class="card hero"><small>${esc(fmt(todayKey()))}</small>
+ <div class="ring"><div><div><b>${ph.day?'Jour '+ph.day:'Bienvenue'}</b><br><span>${esc(ph.label)}</span></div></div></div>
+ <h2>${pain?('Douleur notée '+pain+'/10'):'Comment te sens-tu maintenant ?'}</h2>
+ <p>${esc(ph.detail)}</p><p class="muted">Note le matin, modifie en cours de journée si ça change, complète le soir. Une seule fiche par jour.</p>
+ <div class="grid2" style="margin-top:14px">
+ <div class="stat"><b>${e.period?'Oui':'Non'}</b><span>Règles aujourd’hui</span></div>
+ <div class="stat"><b>${e.sleepHours?esc(e.sleepHours)+' h':'—'}</b><span>Sommeil</span></div>
+ <div class="stat"><b>${e.fatigue??'—'}${e.fatigue!=null?'/10':''}</b><span>Fatigue</span></div>
+ <div class="stat"><b>${e.digestion??'—'}${e.digestion!=null?'/10':''}</b><span>Digestion</span></div>
+ </div>
+ <button class="btn" data-go="note">Noter ma journée</button>
+ <button class="btn secondary" data-go="joursans">🌙 Jour sans</button></section>
+ ${advice?`<section class="card advice"><span class="tag">CONSEIL DU JOUR</span><h3>${esc(advice.title)}</h3><p class="muted">${esc(advice.text)}</p><button class="btn secondary" data-go="advice">Voir tous les conseils</button></section>`:''}`;
+}
+function noteHTML(){
+ const e=entry(selectedDate), pains=e.pains||{};
+ return `<section class="card"><p class="muted">Le matin : sommeil et état de départ. En journée : symptôme, médicament ou aide dès que ça arrive. Le soir : flux, digestion et bilan. Tu peux revenir modifier cette fiche à tout moment.</p><label>Dis-moi ce qui se passe</label><textarea id="talkText" placeholder="Ex. mal au bas du dos 7 sur 10, ballonnements, fatigue, bouillotte"></textarea><button class="btn secondary" id="talkParse" type="button">Comprendre et pré-cocher</button><p class="muted" id="talkResult">Dictée du clavier possible. Le texte reste sur ton téléphone, tu valides avant d’enregistrer.</p><label>Date</label><input type="date" id="noteDate" value="${selectedDate}">
+ <label>Règles aujourd’hui ?</label><div class="chips">
+ <button class="chip ${e.period?'on':''}" data-period="1">Oui, règles</button>
+ <button class="chip ${!e.period?'on':''}" data-period="0">Non</button></div>
+ <label>Flux</label><div class="chips" id="flowChips">${['Aucun','Spotting','Léger','Moyen','Abondant'].map(x=>`<button class="chip ${e.flow===x?'on':''}" data-flow="${x}">${x}</button>`).join('')}</div>
+ <label>Où as-tu mal ? Intensité par zone</label>
+ ${zones.map(z=>`<div class="zone"><div class="zonehead"><span>${z}</span><span id="painVal-${esc(z)}">${pains[z]||0}/10</span></div><input type="range" min="0" max="10" value="${pains[z]||0}" data-zone="${esc(z)}"></div>`).join('')}
+ <div class="grid2"><div><label>Moment principal</label><select id="painMoment"><option value="">À choisir</option>${['Matin','Journée','Soir','Nuit','Toute la journée'].map(x=>`<option ${e.painMoment===x?'selected':''}>${x}</option>`).join('')}</select></div><div><label>Durée approximative</label><select id="painDuration"><option value="">À choisir</option>${['Moins d’1 h','1 à 3 h','Demi-journée','Journée entière','Plusieurs jours'].map(x=>`<option ${e.painDuration===x?'selected':''}>${x}</option>`).join('')}</select></div></div><label>Type de douleur</label><div class="chips" id="typeChips">${['Crampe','Brûlure','Coup de poignard','Pression'].map(x=>`<button class="chip ${e.painType===x?'on':''}" data-type="${x}">${x}</button>`).join('')}</div>
+ <label>Symptômes</label><div class="chips" id="symChips">${symptoms.map(x=>`<button class="chip ${(e.symptoms||[]).includes(x)?'on':''}" data-sym="${x}">${x}</button>`).join('')}</div>
+ <div class="grid2"><div><label>Sommeil, heures</label><input id="sleepHours" type="number" min="0" max="24" step="0.5" value="${e.sleepHours??''}" placeholder="7"></div>
+ <div><label>Qualité du sommeil</label><select id="sleepQuality"><option value="">À choisir</option>${['Très mauvais','Mauvais','Moyen','Bon','Très bon'].map(x=>`<option ${e.sleepQuality===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
+ <div class="grid2"><div><label>Réveils dans la nuit</label><input id="awakenings" type="number" min="0" max="20" value="${e.awakenings??''}"></div><div><label>Fatigue au réveil /10</label><input id="wakeFatigue" type="number" min="0" max="10" value="${e.wakeFatigue??''}"></div></div><label>Fatigue <span id="fatigueVal">${e.fatigue??0}/10</span></label><input id="fatigue" type="range" min="0" max="10" value="${e.fatigue??0}">
+ <label>Digestion gênée <span id="digestionVal">${e.digestion??0}/10</span></label><input id="digestion" type="range" min="0" max="10" value="${e.digestion??0}">
+ <label>Selles</label><div class="chips" id="stoolChips">${['Normales','Constipation','Diarrhée','Alternance'].map(x=>`<button class="chip ${e.stool===x?'on':''}" data-stool="${x}">${x}</button>`).join('')}</div>
+ <label>Rapports</label><div class="chips" id="relationChips">${['Aucun','Protégé','Non protégé'].map(x=>`<button class="chip ${e.relation===x?'on':''}" data-relation="${x}">${x}</button>`).join('')}</div>
+ <div class="grid2"><div><label>${esc(db.settings.medication||'Médicament des règles')}</label><select id="medTaken"><option value="">Non noté</option><option value="oui" ${e.medTaken==='oui'?'selected':''}>Pris</option><option value="non" ${e.medTaken==='non'?'selected':''}>Pas pris</option></select></div>
+ <div><label>Nombre de comprimés</label><input id="medCount" type="number" min="0" step="0.5" value="${e.medCount??''}"></div></div>
+ <div class="grid2"><div><label>Heure de prise</label><input id="medTime" type="time" value="${esc(e.medTime||'')}"></div><div><label>Délai avant soulagement</label><select id="medDelay"><option value="">À choisir</option>${['Moins de 30 min','30 à 60 min','1 à 2 h','Plus de 2 h','Aucun soulagement'].map(x=>`<option ${e.medDelay===x?'selected':''}>${x}</option>`).join('')}</select></div><div><label>Douleur avant médicament /10</label><input id="medBefore" type="number" min="0" max="10" value="${e.medBefore??''}"></div><div><label>Douleur après /10</label><input id="medAfter" type="number" min="0" max="10" value="${e.medAfter??''}"></div></div><label>Aides utilisées</label><div class="chips" id="helpChips">${['Bouillotte','Repos','TENS','Kiné','Ostéo'].map(x=>`<button class="chip ${(e.helps||[]).includes(x)?'on':''}" data-help="${x}">${x}</button>`).join('')}</div>
+ <div class="grid2"><div><label>Douleur avant aide /10</label><input id="helpBefore" type="number" min="0" max="10" value="${e.helpBefore??''}"></div><div><label>Douleur après aide /10</label><input id="helpAfter" type="number" min="0" max="10" value="${e.helpAfter??''}"></div></div><label>Déclencheurs possibles</label><div class="chips" id="triggerChips">${triggers.map(x=>`<button class="chip ${(e.triggers||[]).includes(x)?'on':''}" data-trigger="${x}">${x}</button>`).join('')}</div><label>Aliment ou habitude suspectée</label><input id="suspectFood" value="${esc(e.suspectFood||'')}" placeholder="Optionnel, sans conclusion automatique"><label>Plus d’options</label><div class="chips">${extraOptions.map(x=>`<button class="chip ${(e.extras||[]).includes(x)?'on':''}" data-extra="${x}">${x}</button>`).join('')}</div><label>Note libre ou dictée</label><textarea id="noteText" placeholder="Ex. mal au bas du dos depuis ce matin, ballonnements après le repas…">${esc(e.note||'')}</textarea>
+ <button class="btn" id="saveNote">Enregistrer</button>
+ <button class="btn secondary" data-go="joursans">🌙 Jour sans</button></section>`;
+}
+function calendarHTML(){
+ const y=calCursor.getFullYear(),m=calCursor.getMonth();
+ const first=new Date(y,m,1), startOffset=(first.getDay()+6)%7, start=addDays(first,-startOffset);
+ const p=prediction(); let cells='';
+ for(let i=0;i<42;i++){
+  const d=addDays(start,i),k=keyOf(d),e=entry(k),cls=['day'];
+  if(d.getMonth()!==m)cls.push('other');
+  if(e.period)cls.push('period');
+  else if(p&&k>=p.next&&k<keyOf(addDays(parseKey(p.next),db.settings.period)))cls.push('predicted');
+  else if(p&&k>=p.sensitiveStart&&k<=p.sensitiveEnd)cls.push('sensitive');
+  if(k===todayKey())cls.push('today');
+  if(k===selectedDate)cls.push('selected');
+  cells+=`<button class="${cls.join(' ')}" data-day="${k}">${d.getDate()}${p&&k===p.ovulation?'<span class="moon">🌙</span>':''}${maxPain(e)?'<i class="dot"></i>':''}</button>`;
+ }
+ const e=entry(selectedDate),pain=maxPain(e);
+ const zonesTxt=Object.entries(e.pains||{}).filter(([,v])=>v>0).map(([z,v])=>z+' '+v+'/10').join(', ');
+ return `<section class="card"><div class="month"><button class="arrow" id="prevMonth">‹</button><strong>${first.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}</strong><button class="arrow" id="nextMonth">›</button></div>
+ <div class="dow"><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span></div>
+ <div class="cal">${cells}</div>
+ <div class="legend"><span>🌸 Règles</span><span>◌ Règles prévues</span><span>💜 Fenêtre sensible</span><span>🌙 Ovulation estimée</span><span>• Douleur notée</span></div></section>
+ <section class="card"><h2 style="text-transform:capitalize">${esc(fmt(selectedDate))}</h2>
+ <p class="muted" style="margin-top:7px">${e.period?'Jour de règles. ':''}${pain?'Douleur '+pain+'/10'+(zonesTxt?' · '+esc(zonesTxt):'')+'.':'Aucune douleur notée.'} ${e.flow?'Flux '+esc(e.flow.toLowerCase())+'.':''}</p>
+ <button class="btn" id="editDay">Modifier ce jour</button></section>
+ ${p?`<section class="card hero"><small>ANTICIPATION</small><h2>Fenêtre sensible estimée du ${esc(fmt(p.sensitiveStart))} au ${esc(fmt(p.sensitiveEnd))}</h2><p>Prévois des journées plus légères si tu peux. Estimation, pas une certitude.</p></section>`:''}`;
+}
+const SOURCES={
+ ameli:{label:'Assurance Maladie, mise à jour 2026',url:'https://www.ameli.fr/assure/sante/themes/endometriose/suivi-medical-vie-quotidienne'},
+ has:{label:'HAS, prise en charge de l’endométriose, 2017',url:'https://www.has-sante.fr/upload/docs/application/pdf/2018-01/prise_en_charge_de_lendiometriose_-_demarche_diagnostique_et_traitement_medical_-_fiche_de_synthese.pdf'},
+ eshre:{label:'ESHRE Guideline: Endometriosis, 2022',url:'https://pubmed.ncbi.nlm.nih.gov/35350465/'},
+ nice:{label:'NICE NG73, mise à jour 2024',url:'https://www.nice.org.uk/guidance/ng73/resources/endometriosis-diagnosis-and-management-pdf-1837632548293'},
+ supplements:{label:'Revue systématique compléments, 2025',url:'https://karger.com/goi/article/91/1/101/926177/Dietary-Supplements-for-Endometriosis-Associated'}
+};
+const ADVICE_LIBRARY=[
+{id:'chaleur',cat:'douleur',tag:'DOULEUR · MAINTENANT',title:'Bouillotte 20 minutes, puis note l’effet',text:'Pose-la avec une protection sur la peau, là où la douleur est la plus forte. Note ensuite ton intensité pour repérer ce qui te soulage vraiment.',evidence:'Peut soulager certaines personnes',source:'ameli',when:'pain4',priority:90},
+{id:'repos-pic',cat:'douleur',tag:'DOULEUR · PIC',title:'Allège la journée, sans culpabiliser',text:'Reporte ce qui peut attendre, fractionne les tâches et prévois des pauses avant l’épuisement. Un pic de douleur n’est pas un manque de volonté.',evidence:'Peut soulager certaines personnes',source:'has',when:'pain7',priority:95},
+{id:'douleur-8',cat:'douleur',tag:'DOULEUR · À DISCUTER',title:'Douleur très forte : prépare ton bilan',text:'Si cette intensité se répète, te fait manquer le travail ou résiste à tes antalgiques habituels, exporte ton bilan PDF et parles-en à ton médecin ou gynécologue.',evidence:'À valider avec un professionnel',source:'has',when:'pain8',priority:100},
+{id:'dos-mobilite',cat:'douleur',tag:'BAS DU DOS',title:'Mobilité douce, seulement si supportable',text:'Quelques mouvements lents ou une marche courte peuvent aider le confort. Arrête si la douleur augmente nettement.',evidence:'Recommandé / socle santé',source:'ameli',when:'back',priority:70},
+{id:'activite',cat:'douleur',tag:'ACTIVITÉ DOUCE',title:'Bouger un peu, à ton rythme',text:'Marche, yoga doux, natation ou mobilité : choisis ce qui te fait du bien les jours où c’est possible, sans forcer pendant un pic.',evidence:'Recommandé / socle santé',source:'ameli',when:'calm',priority:45},
+{id:'yoga-osteo',cat:'douleur',tag:'QUALITÉ DE VIE',title:'Yoga, ostéopathie, acupuncture : en complément',text:'La HAS indique que ces approches peuvent améliorer la qualité de vie en complément de la prise en charge médicale. À tester seulement si tu en as envie et les moyens.',evidence:'Peut soulager certaines personnes',source:'has',when:'chronic',priority:40},
+{id:'repas-regles',cat:'alimentation',tag:'ALIMENTATION · RÈGLES',title:'Repas doux, nourrissant, hydratation',text:'Vise un repas simple avec protéines, fibres et une source de fer alimentaire si tu en consommes. Observe ta digestion après, sans règle stricte.',evidence:'Piste à tester chez toi',source:'ameli',when:'period',priority:75},
+{id:'flux-abondant',cat:'alimentation',tag:'FLUX ABONDANT',title:'Surveille fatigue et vertiges',text:'Note flux, durée, fatigue, pâleur ou essoufflement. Si c’est important ou inhabituel, parle d’un bilan d’anémie avec un professionnel. Aucun complément de fer sans avis.',evidence:'À valider avec un professionnel',source:'nice',when:'heavy',priority:92},
+{id:'mediterraneen',cat:'alimentation',tag:'ALIMENTATION · SOCLE',title:'Assiette type méditerranéenne',text:'Plus de légumes, légumineuses, céréales complètes, poisson et huiles végétales ; moins d’ultra-transformé et d’alcool. C’est un socle santé, pas un régime anti-endométriose prouvé.',evidence:'Recommandé / socle santé',source:'ameli',when:'foodGeneral',priority:35},
+{id:'pas-eviction',cat:'alimentation',tag:'ALIMENTATION · PRUDENCE',title:'Pas d’éviction automatique',text:'Gluten, lactose ou autre aliment : aucune suppression systématique n’est prouvée. Si tu suspectes un aliment, teste un seul changement, puis réintroduis et compare.',evidence:'Piste à tester chez toi',source:'has',when:'digestion',priority:72},
+{id:'complements',cat:'alimentation',tag:'COMPLÉMENTS · PRUDENCE',title:'Compléments : pas de recommandation de routine',text:'Magnésium, oméga-3, vitamines ou plantes : les preuves sont insuffisantes ou hétérogènes. Ne commence pas un complément pour l’endométriose sans en parler à un professionnel, surtout avec un traitement.',evidence:'À valider avec un professionnel',source:'supplements',when:'foodGeneral',priority:30},
+{id:'ballonnements',cat:'alimentation',tag:'BALLONNEMENTS',title:'Repas plus petits, marche douce',text:'Mange lentement, fractionne si besoin, bois régulièrement et marche doucement après le repas si c’est supportable. Note ce qui précède les gros ballonnements.',evidence:'Peut soulager certaines personnes',source:'ameli',when:'bloating',priority:80},
+{id:'constipation',cat:'alimentation',tag:'CONSTIPATION',title:'Fibres progressives et hydratation',text:'Augmente les fibres doucement, bois régulièrement et bouge un peu chaque jour. Une augmentation brutale peut majorer les ballonnements.',evidence:'Recommandé / socle santé',source:'ameli',when:'constipation',priority:78},
+{id:'diarrhee',cat:'alimentation',tag:'DIARRHÉE',title:'Hydratation par petites gorgées',text:'Bois régulièrement, mange léger selon ton appétit et note durée et fréquence. Sang, fièvre, déshydratation ou aggravation : avis médical.',evidence:'À valider avec un professionnel',source:'nice',when:'diarrhea',priority:85},
+{id:'rectum',cat:'douleur',tag:'DOULEUR ANUS / RECTUM',title:'Note le lien avec les règles',text:'Précise si la douleur arrive surtout pendant les règles ou à la défécation. Cette information aide vraiment le médecin à localiser le problème.',evidence:'Recommandé / socle santé',source:'has',when:'rectum',priority:82},
+{id:'fatigue',cat:'sommeil',tag:'FATIGUE',title:'Pauses avant épuisement',text:'Découpe la journée, prévois un vrai temps de repos et évite de tout rattraper d’un coup les jours meilleurs. Note si la fatigue suit les pics de douleur ou les nuits courtes.',evidence:'Peut soulager certaines personnes',source:'has',when:'fatigue',priority:76},
+{id:'sommeil',cat:'sommeil',tag:'SOMMEIL · CE SOIR',title:'Coucher plus régulier, écran en pause',text:'Vise une heure de coucher douce et régulière. Note demain si fatigue et douleur bougent ensemble.',evidence:'Recommandé / socle santé',source:'ameli',when:'sleep',priority:74},
+{id:'brouillard',cat:'sommeil',tag:'BROUILLARD MENTAL',title:'Une chose à la fois',text:'Liste courte, pauses, repas régulier et sommeil : note les jours de brouillard avec douleur, fatigue et cycle pour voir ton motif personnel.',evidence:'Piste à tester chez toi',source:'has',when:'brainfog',priority:60},
+{id:'nausees',cat:'alimentation',tag:'NAUSÉES',title:'Petites prises, petites gorgées',text:'Mange peu à la fois si tu peux, bois par petites gorgées et note le lien avec douleur, médicament et cycle. Vomissements répétés : avis médical.',evidence:'Peut soulager certaines personnes',source:'nice',when:'nausea',priority:84},
+{id:'migraine',cat:'douleur',tag:'MIGRAINE',title:'Calme, obscurité, suivi des déclencheurs',text:'Pièce calme si possible, hydratation, note sommeil, cycle et médicament. Migraine inhabituelle ou signes neurologiques : avis urgent.',evidence:'À valider avec un professionnel',source:'nice',when:'migraine',priority:88},
+{id:'rapports',cat:'douleur',tag:'RAPPORTS DOULOUREUX',title:'Confort, communication, suivi précis',text:'Note moment, intensité et durée. Arrête si douleur, parle-en sans culpabilité, et envisage gynécologue, kiné pelvienne ou sexologue si ça se répète.',evidence:'À valider avec un professionnel',source:'has',when:'relationPain',priority:86},
+{id:'anticipation-j5',cat:'anticipation',tag:'ANTICIPATION · J-5',title:'Courses et repas simples',text:'Prépare des repas faciles et teste seulement les aliments que tu as déjà observés comme gênants. Aucune interdiction automatique à J-5.',evidence:'Piste à tester chez toi',source:'ameli',when:'j5',priority:65},
+{id:'anticipation-j3',cat:'anticipation',tag:'ANTICIPATION · J-3',title:'Fenêtre sensible estimée : allège',text:'Agenda plus léger si possible, bouillotte et médicament préparés, vêtements confortables. Date estimée, pas une certitude.',evidence:'Peut soulager certaines personnes',source:'nice',when:'j3',priority:80},
+{id:'anticipation-j1',cat:'anticipation',tag:'ANTICIPATION · J-1',title:'Soirée douce avant les règles prévues',text:'Repas simple, coucher régulier et préparation du nécessaire. Note demain si l’anticipation correspondait à ton ressenti.',evidence:'Piste à tester chez toi',source:'nice',when:'j1',priority:70},
+
+{id:'respiration',cat:'douleur',tag:'ROUTINE · 3 MINUTES',title:'Respiration lente pendant un pic',text:'Assise ou allongée, expire plus lentement que tu inspires pendant quelques minutes. Objectif confort, pas suppression garantie de la douleur.',evidence:'Peut soulager certaines personnes',source:'has',when:'pain4',priority:68},
+{id:'etirements',cat:'douleur',tag:'ROUTINE DOUCE',title:'Étirements doux du bassin et du dos',text:'Mouvements lents, sans forcer, seulement si supportables. Note douleur avant et après pour savoir si ça t’aide.',evidence:'Peut soulager certaines personnes',source:'ameli',when:'back',priority:62},
+{id:'tens-kine',cat:'douleur',tag:'AIDES À DISCUTER',title:'TENS, kiné pelvienne : à explorer',text:'Si la douleur revient souvent, parle à ton médecin des aides non médicamenteuses adaptées à ton cas, dont kinésithérapie et TENS.',evidence:'À valider avec un professionnel',source:'has',when:'chronic',priority:58},
+{id:'folliculaire',cat:'alimentation',tag:'PHASE FOLLICULAIRE ESTIMÉE',title:'Reprendre de l’énergie en douceur',text:'Repas réguliers, fibres, protéines et activité progressive si la douleur baisse. Observe ce qui te redonne de l’élan.',evidence:'Recommandé / socle santé',source:'ameli',when:'follicular',priority:50},
+{id:'ovulation',cat:'anticipation',tag:'OVULATION ESTIMÉE',title:'Fenêtre d’ovulation estimée',text:'Certaines personnes notent douleur, migraine ou digestion différente autour de ce moment. Note ce que tu ressens, sans considérer la date comme certaine.',evidence:'Piste à tester chez toi',source:'nice',when:'ovulation',priority:64},
+{id:'luteale',cat:'alimentation',tag:'PHASE LUTÉALE ESTIMÉE',title:'Fringales et rétention : repas rassasiants',text:'Fibres, protéines, repas réguliers et hydratation peuvent aider le confort. Observe tes envies et ballonnements sans culpabilité.',evidence:'Piste à tester chez toi',source:'ameli',when:'luteal',priority:56},
+{id:'stress',cat:'sommeil',tag:'STRESS / CHARGE MENTALE',title:'Décharger une chose aujourd’hui',text:'Note la tâche qui pèse le plus, délègue ou reporte si possible, et prévois une vraie pause. Suis le lien stress-douleur sur plusieurs jours.',evidence:'Peut soulager certaines personnes',source:'has',when:'stress',priority:73},
+{id:'froid',cat:'douleur',tag:'FROID NOTÉ',title:'Chaleur et vêtements confortables',text:'Si le froid semble aggraver ton inconfort, teste chaleur locale et couches confortables, puis note l’effet.',evidence:'Piste à tester chez toi',source:'ameli',when:'cold',priority:66},
+{id:'effort',cat:'douleur',tag:'EFFORT NOTÉ',title:'Récupération après effort',text:'Repos fractionné, hydratation, chaleur ou mobilité très douce selon ton ressenti. Note si l’effort précède souvent les pics.',evidence:'Peut soulager certaines personnes',source:'ameli',when:'effort',priority:67},
+{id:'travail',cat:'anticipation',tag:'TRAVAIL / AGENDA',title:'Préparer une journée difficile',text:'Priorise l’indispensable, prévois pauses, bouillotte, médicament et une phrase simple si tu dois demander un aménagement.',evidence:'Peut soulager certaines personnes',source:'has',when:'pain7',priority:71},
+{id:'rendez-vous',cat:'anticipation',tag:'RENDEZ-VOUS',title:'Arriver avec des faits',text:'Exporte ton bilan : pics, zones, flux, médicament, aides et effet avant/après. Note aussi ce que la douleur t’empêche de faire.',evidence:'Recommandé / socle santé',source:'nice',when:'chronic',priority:54},
+{id:'experience-aliment',cat:'alimentation',tag:'EXPÉRIENCE PERSONNELLE',title:'Tester un aliment suspecté proprement',text:'Un seul changement, durée définie, indicateur choisi, puis réintroduction. Ne transforme pas quelques jours en certitude.',evidence:'Piste à tester chez toi',source:'has',when:'suspect',priority:69},
+{id:'sommeil-reveils',cat:'sommeil',tag:'SOMMEIL FRAGMENTÉ',title:'Réveils fréquents : à suivre',text:'Note réveils, douleur nocturne et fatigue au réveil. Si ça dure ou s’aggrave, parles-en à un professionnel.',evidence:'À valider avec un professionnel',source:'has',when:'awakenings',priority:72},
+{id:'cotes-sciatique',cat:'douleur',tag:'DOULEUR CÔTES / SCIATIQUE',title:'Localiser précisément pour le médecin',text:'Note côté, moment, durée et lien avec le cycle. Une douleur nouvelle, intense ou avec faiblesse doit être évaluée médicalement.',evidence:'À valider avec un professionnel',source:'has',when:'ribsSciatica',priority:83},
+{id:'proche',cat:'anticipation',tag:'ENTOURAGE',title:'Dire simplement ce dont tu as besoin',text:'Exemple : journée difficile, besoin de repos et d’aide pour le repas. Tu choisis ce que tu partages, sans détails médicaux obligatoires.',evidence:'Peut soulager certaines personnes',source:'has',when:'pain7',priority:59},
+{id:'journal',cat:'anticipation',tag:'SUIVI',title:'Ton journal aide le rendez-vous',text:'Douleur, zones, flux, sommeil, digestion, médicament et effet des aides : ce suivi rend les discussions médicales plus concrètes.',evidence:'Recommandé / socle santé',source:'nice',when:'always',priority:25}
+];
+function adviceContext(){
+ const e=entry(todayKey()),ph=phaseInfo(),pain=maxPain(e),sym=e.symptoms||[],pains=e.pains||{};
+ const cutoff=keyOf(addDays(new Date(),-30));
+ const chronic=Object.entries(db.entries).filter(([k,x])=>k>=cutoff&&maxPain(x)>=4).length>=3;
+ return {e,ph,pain,sym,pains,chronic,
+  pain4:pain>=4,pain7:pain>=7,pain8:pain>=8,back:(pains['Bas du dos']||0)>=3,rectum:(pains['Anus']||0)>=3,
+  period:!!e.period,heavy:e.flow==='Abondant',bloating:sym.includes('Ballonnements')||(e.digestion||0)>=5,
+  digestion:(e.digestion||0)>=4||sym.includes('Ballonnements'),constipation:e.stool==='Constipation'||sym.includes('Constipation'),
+  diarrhea:e.stool==='Diarrhée'||sym.includes('Diarrhée'),fatigue:(e.fatigue||0)>=7||sym.includes('Fatigue'),
+  sleep:(e.sleepHours&&e.sleepHours<7)||(e.fatigue||0)>=7,brainfog:sym.includes('Brouillard mental'),
+  nausea:sym.includes('Nausées'),migraine:sym.includes('Migraine'),relationPain:sym.includes('Douleur aux rapports'),
+  calm:pain<4,foodGeneral:true,always:true,
+  j5:!!(ph.p&&ph.until===5&&db.settings.food),j3:!!(ph.p&&ph.until<=3&&ph.until>0&&db.settings.sensitive),j1:!!(ph.p&&ph.until===1),
+  follicular:ph.label.includes('folliculaire'),ovulation:ph.label.includes('Ovulation'),luteal:ph.label.includes('lutéale'),
+  stress:(e.triggers||[]).includes('Stress')||(e.triggers||[]).includes('Charge mentale'),cold:(e.triggers||[]).includes('Froid'),
+  effort:(e.triggers||[]).includes('Effort'),suspect:!!e.suspectFood||(e.triggers||[]).includes('Aliment suspecté'),
+  awakenings:(e.awakenings||0)>=2,ribsSciatica:(pains['Côtes']||0)>=3||(pains['Sciatique']||0)>=3};
+}
+function adviceWhy(a,c){
+ const zone=Object.entries(c.pains).filter(([,v])=>v>0).sort((x,y)=>y[1]-x[1])[0];
+ if(a.when.startsWith('pain'))return 'Douleur notée '+c.pain+'/10 aujourd’hui'+(zone?', surtout '+zone[0].toLowerCase()+' à '+zone[1]+'/10':'')+'.';
+ if(a.when==='period')return 'Jour de règles noté aujourd’hui.';
+ if(a.when==='heavy')return 'Flux abondant noté aujourd’hui.';
+ if(a.when==='sleep')return 'Sommeil court ou fatigue élevée notés aujourd’hui.';
+ if(a.when==='fatigue')return 'Fatigue élevée notée aujourd’hui.';
+ if(a.when.startsWith('j'))return 'Règles prévues dans '+c.ph.until+' jour'+(c.ph.until>1?'s':'')+', estimation basée sur tes cycles.';
+ if(a.when==='chronic')return 'Plusieurs jours de douleur notés sur les 30 derniers jours.';
+ if(a.when==='calm')return 'Douleur faible ou absente notée aujourd’hui.';
+ return 'Symptôme correspondant noté aujourd’hui, dans la phase estimée : '+c.ph.label.toLowerCase()+'.';
+}
+function makeAdvice(){
+ const c=adviceContext();
+ return ADVICE_LIBRARY
+  .filter(a=>c[a.when]&&db.feedback[a.id]!=='never')
+  .map(a=>({...a,why:adviceWhy(a,c),sourceInfo:SOURCES[a.source],score:a.priority+(db.feedback[a.id]==='utile'?15:0)-(db.feedback[a.id]==='pas'?25:0)}))
+  .sort((a,b)=>b.score-a.score);
+}
+function adviceHTML(){
+ const cats=[['all','Tout'],['douleur','Douleur'],['alimentation','Alimentation'],['sommeil','Sommeil'],['anticipation','Anticipation']];
+ const list=makeAdvice().filter(a=>adviceFilter==='all'||a.cat===adviceFilter);
+ return `<div class="chips">${cats.map(([id,label])=>`<button class="chip ${adviceFilter===id?'on':''}" data-filter="${id}">${label}</button>`).join('')}</div>
+ ${list.map(a=>`<section class="card advice"><span class="tag">${esc(a.tag)}</span><h3>${esc(a.title)}</h3><p class="muted">${esc(a.text)}</p>
+ <div class="why"><b>Pourquoi ce conseil ?</b><br>${esc(a.why)}<br><br><b>Niveau de preuve :</b> ${esc(a.evidence)}<br><b>Source :</b> <a href="${esc(a.sourceInfo.url)}" target="_blank" rel="noopener">${esc(a.sourceInfo.label)}</a> · relu le 1er janvier 2027</div>
+ <div class="actions"><button data-feedback="${a.id}:utile">Utile</button><button data-feedback="${a.id}:pas">Pas pour moi</button></div>
+ <button class="btn secondary" data-feedback="${a.id}:never">Ne plus proposer</button></section>`).join('')||'<section class="card"><p class="muted">Aucun conseil dans cette catégorie aujourd’hui.</p></section>'}
+ <p class="muted" style="text-align:center">Pistes douces à tester, pas un diagnostic ni un traitement. Pour les évictions alimentaires ou compléments, validation avec un professionnel de santé.</p>`;
+}
+
+function personalPatterns(){
+ const starts=periodStarts(),out=[];
+ const rel={};let relTotal=0;
+ Object.entries(db.entries).forEach(([k,e])=>{const prev=[...starts].reverse().find(x=>x<=k);if(!prev)return;const d=diffDays(k,prev);if(maxPain(e)>=6){rel[d]=(rel[d]||0)+1;relTotal++}});
+ const topRel=Object.entries(rel).sort((a,b)=>b[1]-a[1])[0];
+ if(topRel&&topRel[1]>=2)out.push('Pics de douleur souvent autour du jour '+(Number(topRel[0])+1)+' du cycle : '+topRel[1]+' observations.');
+ const trig={};Object.values(db.entries).forEach(e=>{if(maxPain(e)>=5)(e.triggers||[]).forEach(t=>trig[t]=(trig[t]||0)+1)});
+ const topTrig=Object.entries(trig).sort((a,b)=>b[1]-a[1])[0];
+ if(topTrig&&topTrig[1]>=2)out.push('Déclencheur souvent noté les jours de douleur : '+topTrig[0]+' ('+topTrig[1]+' fois). Observation, pas preuve.');
+ const helpEff={};Object.values(db.entries).forEach(e=>{if(e.helpBefore!=null&&e.helpAfter!=null)(e.helps||[]).forEach(h=>{helpEff[h]=helpEff[h]||[];helpEff[h].push(e.helpBefore-e.helpAfter)})});
+ Object.entries(helpEff).forEach(([h,v])=>{if(v.length>=2)out.push(h+' : baisse moyenne notée '+(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1).replace('.',',')+' point(s), sur '+v.length+' observations.')});
+ const medEff=Object.values(db.entries).filter(e=>e.medBefore!=null&&e.medAfter!=null).map(e=>e.medBefore-e.medAfter);
+ if(medEff.length>=2)out.push('Médicament : baisse moyenne notée '+(medEff.reduce((a,b)=>a+b,0)/medEff.length).toFixed(1).replace('.',',')+' point(s), sur '+medEff.length+' observations.');
+ return out;
+}
+function experimentStats(x){
+ const vals=Object.entries(db.entries).filter(([k])=>k>=x.start&&k<=x.end).map(([,e])=>x.metric==='pain'?maxPain(e):e[x.metric]).filter(v=>v!=null);
+ const before=Object.entries(db.entries).filter(([k])=>k<x.start&&k>=keyOf(addDays(parseKey(x.start),-14))).map(([,e])=>x.metric==='pain'?maxPain(e):e[x.metric]).filter(v=>v!=null);
+ const avg=a=>a.length?(a.reduce((s,v)=>s+v,0)/a.length).toFixed(1).replace('.',','):'—';
+ return {n:vals.length,avg:avg(vals),beforeN:before.length,beforeAvg:avg(before)};
+}
+function experiencesHTML(){
+ return `<section class="card"><h2>Expériences personnelles</h2><p class="muted">Un test à la fois, puis on observe. Aucune conclusion automatique.</p>
+ ${(db.experiments||[]).map((x,i)=>{const st=experimentStats(x);return `<div class="item"><div><b>${esc(x.name)}</b><small>${esc(x.start)} → ${esc(x.end)} · ${esc(x.metricLabel)} · pendant ${st.avg}/10 (${st.n} jours) · avant ${st.beforeAvg}/10 (${st.beforeN} jours)</small></div><button data-del-exp="${i}">Supprimer</button></div>`}).join('')||'<p class="muted">Ex. sans lactose 10 jours, tisane le soir, coucher plus tôt.</p>'}
+ <label>Nom du test</label><input id="expName" placeholder="Ex. tisane gingembre le soir">
+ <div class="grid2"><div><label>Début</label><input id="expStart" type="date" value="${todayKey()}"></div><div><label>Fin</label><input id="expEnd" type="date" value="${keyOf(addDays(new Date(),9))}"></div></div>
+ <label>Indicateur suivi</label><select id="expMetric"><option value="pain">Douleur</option><option value="digestion">Digestion</option><option value="fatigue">Fatigue</option></select>
+ <button class="btn secondary" id="addExp">Créer l’expérience</button></section>`;
+}
+function bilansHTML(){
+ const cutoff=keyOf(addDays(new Date(),-30*bilanMonths));
+ const rows=Object.entries(db.entries).filter(([k])=>k>=cutoff).sort();
+ const painRows=rows.filter(([,e])=>maxPain(e)>0);
+ const avg=painRows.length?(painRows.reduce((s,[,e])=>s+maxPain(e),0)/painRows.length):0;
+ const zoneCount={}; rows.forEach(([,e])=>Object.entries(e.pains||{}).forEach(([z,v])=>{if(v>0)zoneCount[z]=(zoneCount[z]||0)+1}));
+ const topZones=Object.entries(zoneCount).sort((a,b)=>b[1]-a[1]).slice(0,4);
+ const weeks=[]; for(let i=11;i>=0;i--){const end=addDays(new Date(),-7*i),start=addDays(end,-6);const vals=rows.filter(([k])=>k>=keyOf(start)&&k<=keyOf(end)).map(([,e])=>maxPain(e)).filter(Boolean);weeks.push(vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0)}
+ const helps={}; rows.forEach(([,e])=>(e.helps||[]).forEach(h=>helps[h]=(helps[h]||0)+1));
+ return `<div class="periods">${[1,3,6].map(n=>`<button class="${bilanMonths===n?'on':''}" data-months="${n}">${n} mois</button>`).join('')}</div>
+ <section class="card"><h2>Tes ${bilanMonths} derniers mois</h2><p class="muted" style="margin:6px 0 14px">${rows.length} jour${rows.length>1?'s':''} renseigné${rows.length>1?'s':''}.</p>
+ <div class="grid2"><div class="stat"><b>${painRows.length}</b><span>jours de douleur</span></div>
+ <div class="stat"><b>${avg?avg.toFixed(1).replace('.',','):'—'}</b><span>douleur moyenne /10</span></div>
+ <div class="stat"><b>${periodStarts().filter(k=>k>=cutoff).length}</b><span>cycles commencés</span></div>
+ <div class="stat"><b>${rows.filter(([,e])=>e.medTaken==='oui').length}</b><span>prises médicament</span></div></div></section>
+ <section class="card"><h2>Douleur moyenne par semaine</h2><div class="bars">${weeks.map(v=>`<div class="bar ${v<4?'soft':''}" style="height:${Math.max(6,v*10)}%"></div>`).join('')}</div></section>
+ <section class="card"><h2>Zones les plus souvent douloureuses</h2>${topZones.length?topZones.map(([z,n])=>`<div class="row"><div class="rowhead"><span>${esc(z)}</span><span>${n} jour${n>1?'s':''}</span></div><div class="track"><div class="fill" style="width:${Math.round(n/Math.max(1,topZones[0][1])*100)}%"></div></div></div>`).join(''):'<p class="muted">Pas encore assez de notes.</p>'}</section>
+ <section class="card"><h2>Aides utilisées</h2>${Object.keys(helps).length?Object.entries(helps).map(([h,n])=>`<div class="item"><b>${esc(h)}</b><span>${n} fois</span></div>`).join(''):'<p class="muted">Bouillotte, repos, TENS, kiné ou ostéo apparaîtront ici.</p>'}</section>
+ <section class="card"><h2>Tes motifs personnels</h2>${personalPatterns().length?personalPatterns().map(x=>`<p class="muted">• ${esc(x)}</p>`).join(''):'<p class="muted">Après quelques semaines de notes, tes motifs récurrents apparaîtront ici avec le nombre d’observations.</p>'}</section>
+ ${experiencesHTML()}
+ <button class="btn" id="printPdf">Exporter le résumé PDF</button>
+ <p class="muted" style="text-align:center;margin-top:10px">Le PDF se génère sur le téléphone. Observations à discuter, pas des preuves.</p>`;
+}
+function jourSansHTML(){
+ const e=entry(todayKey());
+ return `<section class="card hero" style="text-align:center"><div style="font-size:52px">🌙</div><h2>Juste l’essentiel, en 15 secondes.</h2><p>Le reste peut attendre.</p></section>
+ <section class="card">
+ ${[['pain','💗 Douleur',maxPain(e)],['fatigue','☁️ Fatigue',e.fatigue||0],['digestion','🌿 Digestion',e.digestion||0]].map(([id,label,v])=>`<div class="bigslider"><div class="zonehead"><span>${label}</span><span id="js-${id}-val">${v}/10</span></div><input id="js-${id}" type="range" min="0" max="10" value="${v}"></div>`).join('')}
+ <div class="chips"><button class="chip ${e.medTaken==='oui'?'on':''}" id="jsMed">💊 Médicament pris</button>
+ <button class="chip ${(e.helps||[]).includes('Bouillotte')?'on':''}" id="jsHot">♨️ Bouillotte</button></div>
+ <button class="btn" id="saveJourSans">C’est noté, je me repose</button>
+ <p class="muted" style="text-align:center;margin-top:12px">Tu pourras compléter plus tard, seulement si tu en as envie.</p></section>`;
+}
+function settingsHTML(){
+ const s=db.settings;
+ return `<section class="card hero"><small>CONFIDENTIALITÉ</small><h2>Tes données restent sur ton téléphone.</h2><p>Pas de compte, pas de publicité, pas de revente. Tu exportes ou supprimes tout quand tu veux.</p></section>
+ <section class="card"><h2>Mon cycle</h2>
+ <label>Durée habituelle du cycle, jours</label><input id="setCycle" type="number" min="15" max="60" value="${s.cycle}">
+ <label>Durée des règles, jours</label><input id="setPeriod" type="number" min="1" max="15" value="${s.period}">
+ <label>Mon médicament des règles</label><input id="setMedication" value="${esc(s.medication)}" placeholder="Nom à confirmer">
+ <button class="btn" id="saveSettings">Enregistrer les réglages</button></section>
+ <section class="card"><h2>Rappels doux et discrétion</h2>
+ ${[['sensitive','Fenêtre sensible','Anticipation J-3 dans l’application'],['food','Conseil alimentation à J-5','Piste à tester, jamais une obligation'],['discreet','Mode discret','Textes neutres, sans détail de santé'],['lock','Verrouillage par code','Code demandé à l’ouverture']].map(([id,label,sub])=>`<div class="item"><div><b>${label}</b><small>${sub}</small></div><button class="switch ${s[id]?'on':''}" data-setting="${id}" aria-label="${label}"></button></div>`).join('')}
+ ${s.lock?'<label>Code à 4 chiffres</label><input id="setCode" inputmode="numeric" maxlength="4" placeholder="Nouveau code, laisser vide pour garder"><button class="btn secondary" id="saveCode">Enregistrer le code</button>':''}
+ </section>
+ <section class="card"><h2>Rappels calendrier iPhone</h2><p class="muted">Exporte des rappels discrets J-5, J-3 et J-1 dans ton calendrier. Aucune notification serveur.</p><button class="btn secondary" id="exportIcs">Exporter les rappels calendrier</button></section>
+ <section class="card"><h2>Reprendre l’historique Flo à la main</h2><p class="muted">Si Flo ne propose pas d’export, colle ici les dates de début de règles vues dans son calendrier, une par ligne. Exemple : 12/11/2026. L’application marquera la durée habituelle de tes règles.</p><textarea id="pastStarts" placeholder="12/11/2026&#10;10/12/2026"></textarea><button class="btn secondary" id="importPastStarts">Ajouter ces anciens cycles</button></section>
+ <section class="card"><h2>Mes données</h2>
+ <button class="item" id="exportData" style="width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;font:inherit;cursor:pointer"><div><b>Exporter ma sauvegarde</b><small>Pour changer de téléphone sans perdre l’historique</small></div><span>›</span></button>
+ <button class="item" id="importFlo" style="width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;font:inherit;cursor:pointer"><div><b>Importer depuis Flo</b><small>Fichier JSON ou TXT reçu de Flo, lu uniquement sur ton téléphone</small></div><span>›</span></button>
+ <button class="item" id="importData" style="width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;font:inherit;cursor:pointer"><div><b>Importer une sauvegarde</b><small>Restaurer tes données sur un nouvel iPhone</small></div><span>›</span></button>
+ <button class="item danger" id="deleteData" style="width:100%;background:none;border:0;text-align:left;font:inherit;cursor:pointer"><div><b>Tout supprimer</b><small>Efface définitivement les données de ce téléphone</small></div><span>›</span></button></section>`;
+}
+function toggleChip(el){el.classList.toggle('on')}
+function singleChip(selector,el){document.querySelectorAll(selector).forEach(x=>x.classList.remove('on'));el.classList.add('on')}
+function bind(){
+ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>setView(b.dataset.go)); const hg=document.getElementById('hideGuide'); if(hg)hg.onclick=()=>{db.settings.onboarded=true;save();render()};
+ document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{adviceFilter=b.dataset.filter;render()});
+ document.querySelectorAll('[data-feedback]').forEach(b=>b.onclick=()=>{const [id,val]=b.dataset.feedback.split(':');db.feedback[id]=val;save();toast(val==='utile'?'Merci, conseil gardé comme utile.':'C’est noté.');render()});
+ document.querySelectorAll('[data-months]').forEach(b=>b.onclick=()=>{bilanMonths=Number(b.dataset.months);render()});
+ const print=document.getElementById('printPdf'); if(print)print.onclick=()=>window.print();
+ if(view==='note')bindNote();
+ if(view==='calendar'){
+  document.getElementById('prevMonth').onclick=()=>{calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth()-1,1);render()};
+  document.getElementById('nextMonth').onclick=()=>{calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth()+1,1);render()};
+  document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selectedDate=b.dataset.day;render()});
+  document.getElementById('editDay').onclick=()=>setView('note');
+ }
+ if(view==='joursans'){
+  ['pain','fatigue','digestion'].forEach(id=>{const input=document.getElementById('js-'+id);input.oninput=()=>document.getElementById('js-'+id+'-val').textContent=input.value+'/10'});
+  document.getElementById('jsMed').onclick=e=>toggleChip(e.currentTarget);
+  document.getElementById('jsHot').onclick=e=>toggleChip(e.currentTarget);
+  document.getElementById('saveJourSans').onclick=()=>{
+   const k=todayKey(),e={...entry(k)};
+   e.pain=Number(document.getElementById('js-pain').value);
+   e.fatigue=Number(document.getElementById('js-fatigue').value);
+   e.digestion=Number(document.getElementById('js-digestion').value);
+   e.medTaken=document.getElementById('jsMed').classList.contains('on')?'oui':e.medTaken;
+   e.helps=[...new Set([...(e.helps||[]),...(document.getElementById('jsHot').classList.contains('on')?['Bouillotte']:[])])];
+   e.updatedAt=new Date().toISOString();db.entries[k]=e;save();toast('C’est noté. Repose-toi.');setView('home');
+  };
+ }
+ const addExp=document.getElementById('addExp'); if(addExp)addExp.onclick=()=>{const name=document.getElementById('expName').value.trim();if(!name){toast('Donne un nom au test.');return}const metric=document.getElementById('expMetric').value;db.experiments.push({name,start:document.getElementById('expStart').value,end:document.getElementById('expEnd').value,metric,metricLabel:document.getElementById('expMetric').selectedOptions[0].textContent});save();toast('Expérience créée.');render()};
+ document.querySelectorAll('[data-del-exp]').forEach(b=>b.onclick=()=>{db.experiments.splice(Number(b.dataset.delExp),1);save();render()});
+ if(view==='settings')bindSettings();
+}
+function bindNote(){
+ const date=document.getElementById('noteDate');
+ date.onchange=()=>{selectedDate=date.value||todayKey();render()};
+ document.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>singleChip('[data-period]',b));
+ document.querySelectorAll('[data-flow]').forEach(b=>b.onclick=()=>singleChip('[data-flow]',b));
+ document.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>singleChip('[data-type]',b));
+ document.querySelectorAll('[data-stool]').forEach(b=>b.onclick=()=>singleChip('[data-stool]',b));
+ document.querySelectorAll('[data-relation]').forEach(b=>b.onclick=()=>singleChip('[data-relation]',b));
+ document.querySelectorAll('[data-sym],[data-help],[data-trigger],[data-extra]').forEach(b=>b.onclick=()=>toggleChip(b));
+ document.querySelectorAll('[data-zone]').forEach(input=>input.oninput=()=>document.getElementById('painVal-'+input.dataset.zone).textContent=input.value+'/10');
+ ['fatigue','digestion'].forEach(id=>{const input=document.getElementById(id);input.oninput=()=>document.getElementById(id+'Val').textContent=input.value+'/10'});
+ const talk=document.getElementById('talkParse'); if(talk)talk.onclick=()=>{
+  const txt=document.getElementById('talkText').value.toLowerCase();const found=[];
+  const zoneWords={'bas du ventre':'Bas du ventre','utérus':'Utérus','uterus':'Utérus','anus':'Anus','rectum':'Anus','bas du dos':'Bas du dos','dos':'Bas du dos','jambes':'Jambes','côtes':'Côtes','cotes':'Côtes','sciatique':'Sciatique','partout':'Partout'};
+  const num=(txt.match(/(\d{1,2})\s*(?:sur|\/)\s*10/)||[])[1];
+  Object.entries(zoneWords).forEach(([w,z])=>{if(txt.includes(w)){const input=document.querySelector('[data-zone="'+z+'"]');if(input){input.value=num?Math.min(10,Number(num)):6;document.getElementById('painVal-'+z).textContent=input.value+'/10';found.push(z+' '+input.value+'/10')}}});
+  const symWords={'ballonnement':'Ballonnements','fatigue':'Fatigue','brouillard':'Brouillard mental','nausée':'Nausées','nausee':'Nausées','migraine':'Migraine','constipation':'Constipation','diarrhée':'Diarrhée','diarrhee':'Diarrhée'};
+  Object.entries(symWords).forEach(([w,sym])=>{if(txt.includes(w)){document.querySelector('[data-sym="'+sym+'"]')?.classList.add('on');found.push(sym)}});
+  if(txt.includes('bouillotte')){document.querySelector('[data-help="Bouillotte"]')?.classList.add('on');found.push('Bouillotte')}
+  if(txt.includes('règles')||txt.includes('regles')){singleChip('[data-period]',document.querySelector('[data-period="1"]'));found.push('Règles')}
+  if(txt.includes('stress')){document.querySelector('[data-trigger="Stress"]')?.classList.add('on');found.push('Stress')}
+  document.getElementById('talkResult').textContent=found.length?('Pré-coché : '+found.join(', ')+'. Vérifie puis Enregistrer.'):'Je n’ai rien reconnu de sûr. Essaie : mal au bas du dos 7 sur 10, ballonnements, fatigue.';
+ };
+ document.getElementById('saveNote').onclick=()=>{
+  const pains={};document.querySelectorAll('[data-zone]').forEach(i=>{if(Number(i.value)>0)pains[i.dataset.zone]=Number(i.value)});
+  const pick=sel=>document.querySelector(sel+'.on')?.dataset;
+  const e={...entry(selectedDate),
+   period:document.querySelector('[data-period].on')?.dataset.period==='1',
+   flow:pick('[data-flow]')?.flow||'',pains,pain:Math.max(0,...Object.values(pains)),
+   painType:pick('[data-type]')?.type||'',
+   symptoms:[...document.querySelectorAll('[data-sym].on')].map(x=>x.dataset.sym),
+   sleepHours:document.getElementById('sleepHours').value?Number(document.getElementById('sleepHours').value):null,
+   sleepQuality:document.getElementById('sleepQuality').value,
+   fatigue:Number(document.getElementById('fatigue').value),
+   digestion:Number(document.getElementById('digestion').value),
+   stool:pick('[data-stool]')?.stool||'',relation:pick('[data-relation]')?.relation||'',
+   medTaken:document.getElementById('medTaken').value,
+   medCount:document.getElementById('medCount').value?Number(document.getElementById('medCount').value):null,
+   helps:[...document.querySelectorAll('[data-help].on')].map(x=>x.dataset.help),
+   painMoment:document.getElementById('painMoment').value,painDuration:document.getElementById('painDuration').value,
+   awakenings:document.getElementById('awakenings').value?Number(document.getElementById('awakenings').value):null,
+   wakeFatigue:document.getElementById('wakeFatigue').value?Number(document.getElementById('wakeFatigue').value):null,
+   medTime:document.getElementById('medTime').value,medDelay:document.getElementById('medDelay').value,
+   medBefore:document.getElementById('medBefore').value?Number(document.getElementById('medBefore').value):null,
+   medAfter:document.getElementById('medAfter').value?Number(document.getElementById('medAfter').value):null,
+   helpBefore:document.getElementById('helpBefore').value?Number(document.getElementById('helpBefore').value):null,
+   helpAfter:document.getElementById('helpAfter').value?Number(document.getElementById('helpAfter').value):null,
+   triggers:[...document.querySelectorAll('[data-trigger].on')].map(x=>x.dataset.trigger),
+   extras:[...document.querySelectorAll('[data-extra].on')].map(x=>x.dataset.extra),
+   suspectFood:document.getElementById('suspectFood').value.trim(),
+   note:document.getElementById('noteText').value.trim()};
+  e.updatedAt=new Date().toISOString();db.entries[selectedDate]=e;save();toast('Journée enregistrée sur ton téléphone.');setView('home');
+ };
+}
+async function hashCode(code){
+ const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code));
+ return [...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+function bindSettings(){
+ document.querySelectorAll('[data-setting]').forEach(b=>b.onclick=()=>{const id=b.dataset.setting;db.settings[id]=!db.settings[id];save();render()});
+ document.getElementById('saveSettings').onclick=()=>{
+  db.settings.cycle=Math.min(60,Math.max(15,Number(document.getElementById('setCycle').value)||28));
+  db.settings.period=Math.min(15,Math.max(1,Number(document.getElementById('setPeriod').value)||5));
+  db.settings.medication=document.getElementById('setMedication').value.trim();save();toast('Réglages enregistrés.');
+ };
+ const saveCode=document.getElementById('saveCode');
+ if(saveCode)saveCode.onclick=async()=>{const code=document.getElementById('setCode').value.trim();if(!/^\d{4}$/.test(code)){toast('Code à 4 chiffres requis.');return}db.settings.codeHash=await hashCode(code);save();toast('Code enregistré.')};
+ const icsBtn=document.getElementById('exportIcs'); if(icsBtn)icsBtn.onclick=()=>{
+  const ph=prediction(); if(!ph){toast('Note d’abord un début de règles.');return}
+  const dt=k=>k.replaceAll('-','')+'T090000';
+  const events=[[addDays(parseKey(ph.next),-5),'Préparation douce J-5'],[addDays(parseKey(ph.next),-3),'Fenêtre sensible estimée'],[addDays(parseKey(ph.next),-1),'Soirée douce']];
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Seoul Pastel//FR',...events.flatMap(([d,t],i)=>['BEGIN:VEVENT','UID:seoul-pastel-'+i+'-'+keyOf(d)+'@local','DTSTART:'+dt(keyOf(d)),'DTEND:'+dt(keyOf(d)).replace('T090000','T093000'),'SUMMARY:'+(db.settings.discreet?'Rappel personnel':t),'END:VEVENT']),'END:VCALENDAR'].join('\r\n');
+  const blob=new Blob([ics],{type:'text/calendar'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='seoul-pastel-rappels.ics';a.click();URL.revokeObjectURL(a.href);toast('Rappels calendrier exportés.');
+ };
+ const pastBtn=document.getElementById('importPastStarts'); if(pastBtn)pastBtn.onclick=()=>{
+  const dates=[...new Set(document.getElementById('pastStarts').value.split(/[\n,;]+/).map(x=>floDate(x.trim())).filter(Boolean))].sort();
+  if(!dates.length){toast('Aucune date reconnue. Exemple : 12/11/2026');return}
+  if(!confirm('Ajouter '+dates.length+' anciens débuts de règles ?'))return;
+  dates.forEach(k=>{for(let i=0;i<(db.settings.period||5);i++){const d=keyOf(addDays(parseKey(k),i));db.entries[d]={...(db.entries[d]||{}),period:true,flow:db.entries[d]?.flow||'Moyen'}}});
+  db.settings.onboarded=true;save();toast(dates.length+' anciens cycles ajoutés.');setView('calendar');
+ };
+ document.getElementById('exportData').onclick=()=>{
+  const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='seoul-pastel-sauvegarde-'+todayKey()+'.json';a.click();URL.revokeObjectURL(a.href);
+ };
+ document.getElementById('importData').onclick=()=>document.getElementById('importFile').click(); document.getElementById('importFlo').onclick=()=>document.getElementById('floFile').click();
+ document.getElementById('deleteData').onclick=()=>{
+  if(confirm('Tout supprimer définitivement sur ce téléphone ?')){localStorage.removeItem(KEY);db=load();toast('Toutes les données ont été supprimées.');setView('home')}
+ };
+}
+document.getElementById('importFile').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{const x=JSON.parse(await file.text());if(!x.entries)throw new Error('format');db=x;save();toast('Sauvegarde importée.');render()}
+ catch(err){toast('Fichier de sauvegarde non reconnu.')}
+ e.target.value='';
+};
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+document.getElementById('settingsBtn').onclick=()=>setView('settings');
+async function unlock(){
+ if(db.settings.lock&&db.settings.codeHash){
+  const code=prompt('Code Séoul Pastel');
+  if(!code||await hashCode(code)!==db.settings.codeHash){document.getElementById('app').innerHTML='<section class="card hero"><h2>Application verrouillée</h2><p>Recharge la page pour réessayer.</p></section>';return}
+ }
+ render();
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+unlock();
+</script>
+</body>
+</html>
